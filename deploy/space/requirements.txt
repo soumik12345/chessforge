@@ -1,0 +1,8 @@
+# CUDA 12 wheels for the ZeroGPU worker. Gradio is pinned in the Space card.
+torch==2.8.0
+jax[cuda12]==0.11.2
+flax==0.12.10
+grain==0.2.18
+huggingface-hub==2.2.0
+python-chess==1.999
+pyyaml>=6.0.3

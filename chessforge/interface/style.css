@@ -62,17 +62,18 @@ body, gradio-app, .gradio-container {
     border-radius: 0; border: 0; padding: 0; cursor: default;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.square.light { background: #f5ecd8; }
-.square.dark-square { background: #b7a491; }
-.square.light.last { background: #e2b8a8; }
-.square.dark-square.last { background: #ce998c; }
+/* Keep square colors above Gradio's button background reset. */
+.squares .square.light { background: #f5ecd8; }
+.squares .square.dark-square { background: #b7a491; }
+.squares .square.light.last { background: #e2b8a8; }
+.squares .square.dark-square.last { background: #ce998c; }
 .square svg { width: 89%; height: 89%; pointer-events: none; }
 .square[data-moves]:not([data-moves=""]), .square.legal { cursor: pointer; }
 .square.selected, .square:focus-visible { box-shadow: inset 0 0 0 3px var(--red); z-index: 1; }
 .square:focus-visible { outline: 2px dashed var(--ink); outline-offset: -5px; }
 .square.legal::after { content: ""; position: absolute; width: 23%; aspect-ratio: 1; border-radius: 50%; background: var(--red); opacity: .72; }
 .square.legal:has(svg)::after { width: 82%; background: transparent; border: 3px solid var(--red); }
-.square.check { background: #e7a29d; }
+.squares .square.check { background: #e7a29d; }
 .ranks, .files { pointer-events: none; display: grid; text-align: center; align-items: center; font: 10px/1 var(--mono); color: var(--muted); }
 .ranks { position: absolute; left: -16px; top: 0; bottom: 15px; width: 12px; grid-template-rows: repeat(8, 1fr); }
 .files { height: 15px; grid-template-columns: repeat(8, 1fr); }

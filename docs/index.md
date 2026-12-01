@@ -6,6 +6,8 @@ Both models build on [Maia-3](https://huggingface.co/collections/UofTCSSLab/maia
 
 Each base model trained for 250,000 steps with AdamW at a global batch size of 2,048, for 512 million position examples on a single TPUv6e-1. The first 200,000 steps mixed Lichess blitz and rapid games with FIDE classical games. The final 50,000 steps used 88.26% titled online positions and 11.74% FIDE classical positions, with cosine learning-rate decay. Clock labels supervised joint move and effort prediction, with auxiliary objectives for game outcomes and opponent replies.
 
+[Play ChessForge](play.md){ .md-button .md-button--primary }
+
 <video controls playsinline preload="metadata" width="640" height="640" aria-label="Chessforge explained" style="max-width: 100%; height: auto;">
   <source src="assets/chessforge-explained.mp4" type="video/mp4">
 </video>

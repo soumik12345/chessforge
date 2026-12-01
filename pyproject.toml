@@ -8,6 +8,7 @@ dependencies = [
     "array-record>=0.4.1",
     "etils[epath]>=1.14.0",
     "flax>=0.10.7",
+    "gradio>=6.32.0",
     "grain>=0.2.18",
     "huggingface-hub>=2.2.0",
     "optax>=0.2.8",

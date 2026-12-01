@@ -8,6 +8,7 @@ docs_dir = "docs"
 
 nav = [
   { "Overview" = "index.md" },
+  { "Play ChessForge" = "play.md" },
   { "API reference" = [
     { "API reference" = "api/index.md" },
     { "Configuration and encodings" = [

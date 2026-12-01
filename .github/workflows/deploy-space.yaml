@@ -1,0 +1,33 @@
+name: Deploy ChessForge Space
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chessforge-demo-space
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version-file: uv.lock
+          python-version: "3.12"
+      - name: Stage the interface and its Python package
+        run: |
+          git archive HEAD chessforge/{__init__.py,chess_utils.py,config.py,data,models,interface} | tar -x -C deploy/space
+      - name: Deploy to Hugging Face and wait for startup
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE_API_KEY }}
+        run: uv run --no-project --with huggingface-hub==2.2.0 python scripts/deploy_space.py

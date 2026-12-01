@@ -8,6 +8,24 @@ Each base model trained for 250,000 steps with AdamW at a global batch size of 2
 
 https://github.com/user-attachments/assets/7348a394-9187-4af8-905e-12875ffa53ef
 
+## Play locally
+
+Run this command from the repository root to launch the Gradio board.
+
+```sh
+uv run --extra cpu python -m chessforge.interface
+```
+
+Open the local URL printed in the terminal. Play the opening move as White against 5M, or choose a model and color under **Game setup** and select **Start new game**. Click a piece to see its legal destinations. With a keyboard, use Tab to reach the board, the arrow keys to navigate, and Enter or Space to select a square.
+
+Each opponent downloads its base checkpoint from Hugging Face on first use and runs locally. Games are untimed, and both models sample legal moves using their classical-game setting.
+
+## Hugging Face Space
+
+Every push to `main` deploys the board to the public `geekyrakshit/chessforge-demo` Space. The first run creates the Gradio Space and requests ZeroGPU. Later runs sync the app and wait for the deployed revision to start on ZeroGPU.
+
+The workflow uses the GitHub Actions secret `HUGGINGFACE_API_KEY`. Its Hugging Face token needs permission to create and update Spaces under `geekyrakshit`, and the account needs an available ZeroGPU slot. The Space preloads both public checkpoints and requests a GPU only for model replies.
+
 ## Top-1 human move accuracy
 
 Top-1 accuracy is the share of positions where the model's highest-ranked legal move matches the move played.

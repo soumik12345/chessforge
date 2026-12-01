@@ -9,6 +9,8 @@ Find signatures and behavior by module. The reference includes classes, methods,
 functions defined in the package. Underscore-prefixed helpers and functions nested inside
 other definitions describe implementation details.
 
+For the Gradio board, see [Play ChessForge](../play.md).
+
 ## Configuration and encodings
 
 | Module | Use it to |

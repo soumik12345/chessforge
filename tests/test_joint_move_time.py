@@ -226,10 +226,10 @@ def test_default_configs_and_original_models_unaffected(tmp_path):
             model = nnx.merge(trainer.graphdef, state.params)
             assert not hasattr(model, "effort_move_residual")
             gb = trainer.to_global(batch)
-            _, train_metrics = trainer.p_train_step(state, None, gb, rng)
+            updated, train_metrics = trainer.p_train_step(state, None, gb, rng)
             train_summary = summarize_train_metrics(jax.device_get(train_metrics), 1)
             assert not any(k.startswith("joint_") for k in train_summary)
-            eval_summary = summarize(trainer.eval_step(state.params, gb))["overall"]
+            eval_summary = summarize(trainer.eval_step(updated.params, gb))["overall"]
             assert not any(
                 k.startswith("joint_") or k == "effort_given_move_nll"
                 for k in eval_summary

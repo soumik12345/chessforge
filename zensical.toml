@@ -8,6 +8,42 @@ docs_dir = "docs"
 
 nav = [
   { "Overview" = "index.md" },
+  { "API reference" = [
+    { "API reference" = "api/index.md" },
+    { "Configuration and encodings" = [
+      { "Configuration" = "api/config.md" },
+      { "Chess encodings" = "api/chess_utils.md" },
+      { "Distributed runtime" = "api/distributed.md" },
+    ] },
+    { "Data" = [
+      { "PGN parsing" = "api/data/pgn.md" },
+      { "Position records" = "api/data/records.md" },
+      { "Input pipeline" = "api/data/pipeline.md" },
+    ] },
+    { "Models" = [
+      { "Model registry" = "api/models/index.md" },
+      { "Chessformer (V1)" = "api/models/chessformer.md" },
+      { "Chessformer V2" = "api/models/chessformer_v2.md" },
+      { "Joint move and effort" = "api/models/joint_time.md" },
+      { "Maia-3 conversion" = "api/models/convert_torch.md" },
+    ] },
+    { "Training and evaluation" = [
+      { "Learning-rate schedules" = "api/train/schedule.md" },
+      { "Training losses" = "api/train/losses.md" },
+      { "Trainer" = "api/train/trainer.md" },
+      { "Evaluation metrics" = "api/eval/evaluate.md" },
+    ] },
+    { "Command line" = [
+      { "Preprocess games" = "api/cli/preprocess.md" },
+      { "Prepare evaluation data" = "api/cli/prepare_eval.md" },
+      { "Train a model" = "api/cli/train.md" },
+      { "Evaluate a checkpoint" = "api/cli/eval.md" },
+      { "Run the UCI engine" = "api/cli/uci.md" },
+      { "Demonstrate joint move and effort" = "api/cli/demo_joint_time.md" },
+      { "Convert a released checkpoint" = "api/cli/convert.md" },
+      { "Annotate with Stockfish" = "api/cli/annotate_anti_engine.md" },
+    ] },
+  ] },
 ]
 
 [project.theme]
@@ -47,5 +83,7 @@ icon = "fontawesome/brands/github"
 link = "https://github.com/soumik12345/chessforge"
 
 [project.markdown_extensions]
+admonition = {}
+attr_list = {}
 tables = {}
 toc.permalink = true

@@ -10,6 +10,9 @@ Each base model trained for 250,000 steps with AdamW at a global batch size of 2
   <source src="assets/chessforge-explained.mp4" type="video/mp4">
 </video>
 
+[Browse the API reference](api/index.md) for model inputs and outputs, position records,
+training and evaluation, and command-line entry points.
+
 ## Top-1 human move accuracy
 
 Top-1 accuracy is the share of positions where the model's highest-ranked legal move matches the move played.

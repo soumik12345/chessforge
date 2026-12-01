@@ -266,7 +266,9 @@ class ChessforgeUCIEngine:
         temp = self.temperature
         if temp > 0 and self.effort_temp:
             # Lower temperature on instant recaptures (low effort) & sharp tactical spikes
-            temp = temp * float(np.clip(0.65 + 1.2 * effort * (1.0 - effort), 0.5, 1.05))
+            temp = temp * float(
+                np.clip(0.65 + 1.2 * effort * (1.0 - effort), 0.5, 1.05)
+            )
 
         if temp <= 0.0 or len(cands) == 1:
             chosen = cands[0]["move"]
@@ -388,7 +390,9 @@ class ChessforgeUCIEngine:
                 print(f"option name Temperature type string default {self.temperature}")
                 print(f"option name MinP type string default {self.min_p}")
                 print(f"option name MaxWDLDrop type string default {self.max_wdl_drop}")
-                print(f"option name MultiPV type spin default {self.multipv} min 1 max 20")
+                print(
+                    f"option name MultiPV type spin default {self.multipv} min 1 max 20"
+                )
                 print("uciok", flush=True)
             elif line == "isready":
                 print("readyok", flush=True)

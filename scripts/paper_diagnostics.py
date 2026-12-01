@@ -56,8 +56,12 @@ def audit_corpus(data_root: str) -> dict:
     # Pool B breakdown
     pool_b_dir = root / "mix_1800plus_titled_otb"
     if pool_b_dir.exists():
-        b_train = count_shards_and_records(str(pool_b_dir / "*" / "train" / "*.array_record"))
-        b_val = count_shards_and_records(str(pool_b_dir / "*" / "val" / "*.array_record"))
+        b_train = count_shards_and_records(
+            str(pool_b_dir / "*" / "train" / "*.array_record")
+        )
+        b_val = count_shards_and_records(
+            str(pool_b_dir / "*" / "val" / "*.array_record")
+        )
         audit["pool_b"] = {"train": b_train, "val": b_val}
 
     # Pool C breakdown per subdir (separates Pure Titled Online vs FIDE OTB accurately!)
@@ -105,7 +109,14 @@ def audit_corpus(data_root: str) -> dict:
 
 
 def collect_per_position_preds(
-    graphdef, params, mesh, data_sharding, repl, history: int, pattern: str, batch_size: int = 1024
+    graphdef,
+    params,
+    mesh,
+    data_sharding,
+    repl,
+    history: int,
+    pattern: str,
+    batch_size: int = 1024,
 ) -> dict[str, np.ndarray]:
     @jax.jit
     def _pred_step(p, batch):
@@ -162,7 +173,11 @@ def cv_recalibrate_value_logits(
     """5-fold CV temperature + 3-class affine bias recalibration for OTB value head."""
     N = len(labels)
     idx = np.arange(N)
-    raw_logp = logits - np.log(np.exp(logits - logits.max(1, keepdims=True)).sum(1, keepdims=True)) - logits.max(1, keepdims=True)
+    raw_logp = (
+        logits
+        - np.log(np.exp(logits - logits.max(1, keepdims=True)).sum(1, keepdims=True))
+        - logits.max(1, keepdims=True)
+    )
     # Exact log_softmax in numpy
     lmax = logits.max(axis=1, keepdims=True)
     lse = lmax + np.log(np.exp(logits - lmax).sum(axis=1, keepdims=True))
@@ -200,7 +215,9 @@ def cv_recalibrate_value_logits(
         scaled = va_l * inv_t + bias[None, :]
         sm = scaled.max(axis=1, keepdims=True)
         slse = sm + np.log(np.exp(scaled - sm).sum(axis=1, keepdims=True))
-        cal_nlls.append(float(-(scaled[np.arange(len(va_y)), va_y] - slse[:, 0]).mean()))
+        cal_nlls.append(
+            float(-(scaled[np.arange(len(va_y)), va_y] - slse[:, 0]).mean())
+        )
         cal_accs.append(float((scaled.argmax(axis=1) == va_y).mean()))
 
     return {
@@ -284,8 +301,12 @@ def extract_joint_time_case_studies(
             slow_idx = slice(max(1, (3 * K) // 4), K)
             w_fast = eff_p[j, fast_idx]
             w_slow = eff_p[j, slow_idx]
-            p_fast = (cond_p[j, fast_idx] * (w_fast / max(w_fast.sum(), 1e-8))[:, None]).sum(0)
-            p_slow = (cond_p[j, slow_idx] * (w_slow / max(w_slow.sum(), 1e-8))[:, None]).sum(0)
+            p_fast = (
+                cond_p[j, fast_idx] * (w_fast / max(w_fast.sum(), 1e-8))[:, None]
+            ).sum(0)
+            p_slow = (
+                cond_p[j, slow_idx] * (w_slow / max(w_slow.sum(), 1e-8))[:, None]
+            ).sum(0)
 
             top_fast = int(np.argmax(p_fast))
             top_slow = int(np.argmax(p_slow))
@@ -294,8 +315,20 @@ def extract_joint_time_case_studies(
 
             m_mix = 0.5 * (p_fast + p_slow)
             jsd = 0.5 * (
-                np.sum(np.where(p_fast > 1e-9, p_fast * np.log((p_fast + 1e-12) / (m_mix + 1e-12)), 0.0))
-                + np.sum(np.where(p_slow > 1e-9, p_slow * np.log((p_slow + 1e-12) / (m_mix + 1e-12)), 0.0))
+                np.sum(
+                    np.where(
+                        p_fast > 1e-9,
+                        p_fast * np.log((p_fast + 1e-12) / (m_mix + 1e-12)),
+                        0.0,
+                    )
+                )
+                + np.sum(
+                    np.where(
+                        p_slow > 1e-9,
+                        p_slow * np.log((p_slow + 1e-12) / (m_mix + 1e-12)),
+                        0.0,
+                    )
+                )
             )
             board = _reconstruct_board(rec)
             black = board.turn == chess.BLACK
@@ -341,7 +374,10 @@ def extract_joint_time_case_studies(
             )
 
     candidates.sort(
-        key=lambda d: (d["human_matches_slow"] and d["human_ponder_sec"] >= 8.0, d["jsd_nats"]),
+        key=lambda d: (
+            d["human_matches_slow"] and d["human_ponder_sec"] >= 8.0,
+            d["jsd_nats"],
+        ),
         reverse=True,
     )
     return candidates[:top_k]
@@ -350,7 +386,10 @@ def extract_joint_time_case_studies(
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data_root", default="/mnt/maia3data")
-    ap.add_argument("--out", default="/mnt/maia3data/paper_results/diagnostics/paper_diagnostics.json")
+    ap.add_argument(
+        "--out",
+        default="/mnt/maia3data/paper_results/diagnostics/paper_diagnostics.json",
+    )
     ap.add_argument("--batch_size", type=int, default=1024)
     ap.add_argument(
         "--models",
@@ -371,7 +410,11 @@ def main():
     online_glob = str(root / "eval_titled_antisf" / "*.array_record")
     otb_glob = str(root / "eval_fide_otb_antisf" / "*.array_record")
 
-    report: dict = {"corpus_audit": audit_corpus(a.data_root), "mcnemar": {}, "otb_value_recalibration": {}}
+    report: dict = {
+        "corpus_audit": audit_corpus(a.data_root),
+        "mcnemar": {},
+        "otb_value_recalibration": {},
+    }
     print("Corpus audit complete.", flush=True)
 
     mesh = jax.sharding.Mesh(np.asarray(jax.devices()), ("data",))
@@ -387,10 +430,24 @@ def main():
         gdef, _ = nnx.split(build_model(mcfg, rngs=0))
         mparams = jax.device_put(mparams, repl)
         preds_online[m_name] = collect_per_position_preds(
-            gdef, mparams, mesh, data_sharding, repl, mcfg.history, online_glob, a.batch_size
+            gdef,
+            mparams,
+            mesh,
+            data_sharding,
+            repl,
+            mcfg.history,
+            online_glob,
+            a.batch_size,
         )
         preds_otb[m_name] = collect_per_position_preds(
-            gdef, mparams, mesh, data_sharding, repl, mcfg.history, otb_glob, a.batch_size
+            gdef,
+            mparams,
+            mesh,
+            data_sharding,
+            repl,
+            mcfg.history,
+            otb_glob,
+            a.batch_size,
         )
         report["otb_value_recalibration"][m_name] = cv_recalibrate_value_logits(
             preds_otb[m_name]["value_logits"], preds_otb[m_name]["value"]
@@ -401,20 +458,39 @@ def main():
     for spec in a.models:
         parts = spec.split("|")
         label, cfg_path, workdir, step_s = parts[0], parts[1], parts[2], parts[3]
-        extra = [x for x in (parts[4].split(",") if len(parts) > 4 and parts[4] else []) if x]
+        extra = [
+            x for x in (parts[4].split(",") if len(parts) > 4 and parts[4] else []) if x
+        ]
         step = None if step_s in ("", "latest", "None") else int(step_s)
         if not os.path.exists(os.path.join(workdir, "checkpoints")):
             print(f"[skip] {label}: checkpoint dir missing at {workdir}", flush=True)
             continue
-        print(f"Collecting paired predictions for {label} ({workdir}, step={step})...", flush=True)
+        print(
+            f"Collecting paired predictions for {label} ({workdir}, step={step})...",
+            flush=True,
+        )
         ov = [f"workdir={workdir}", "model_overrides.compute_dtype=float32", *extra]
         trainer = Trainer(load_train_config(cfg_path, ov))
         params = trainer.restore_params(step)
         preds_online[label] = collect_per_position_preds(
-            trainer.graphdef, params, mesh, data_sharding, repl, trainer.model_cfg.history, online_glob, a.batch_size
+            trainer.graphdef,
+            params,
+            mesh,
+            data_sharding,
+            repl,
+            trainer.model_cfg.history,
+            online_glob,
+            a.batch_size,
         )
         preds_otb[label] = collect_per_position_preds(
-            trainer.graphdef, params, mesh, data_sharding, repl, trainer.model_cfg.history, otb_glob, a.batch_size
+            trainer.graphdef,
+            params,
+            mesh,
+            data_sharding,
+            repl,
+            trainer.model_cfg.history,
+            otb_glob,
+            a.batch_size,
         )
         cf_labels.append(label)
 
@@ -436,7 +512,9 @@ def main():
     if a.joint_case_study_spec:
         parts = a.joint_case_study_spec.split("|")
         cfg_path, workdir, step_s = parts[0], parts[1], parts[2]
-        extra = [x for x in (parts[3].split(",") if len(parts) > 3 and parts[3] else []) if x]
+        extra = [
+            x for x in (parts[3].split(",") if len(parts) > 3 and parts[3] else []) if x
+        ]
         step = None if step_s in ("", "latest", "None") else int(step_s)
         if os.path.exists(os.path.join(workdir, "checkpoints")):
             print("Extracting qualitative Joint-Time GM case studies...", flush=True)

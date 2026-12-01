@@ -141,9 +141,11 @@ class RayGABBias(nnx.Module):
                 self.ray_w.value.astype(self.cfg.dtype),
                 preferred_element_type=jnp.float32,
             )
-            static_b = self.rel_table.value[jnp.asarray(cu.PAIR_REL_INDEX)].astype(
-                jnp.float32
-            ).transpose(2, 0, 1)
+            static_b = (
+                self.rel_table.value[jnp.asarray(cu.PAIR_REL_INDEX)]
+                .astype(jnp.float32)
+                .transpose(2, 0, 1)
+            )
             bias = bias + rb + static_b[None]
         return bias
 
@@ -318,7 +320,9 @@ class CrossAttentionPool(nnx.Module):
         self.v_proj = torch_linear(D, D, cfg, rngs=rngs, use_bias=False)
         self.out_proj = torch_linear(D, D, cfg, rngs=rngs)
 
-    def __call__(self, x_boards: jax.Array, cond: jax.Array) -> tuple[jax.Array, jax.Array]:
+    def __call__(
+        self, x_boards: jax.Array, cond: jax.Array
+    ) -> tuple[jax.Array, jax.Array]:
         c = self.cfg
         B, S, D = x_boards.shape
         H = c.num_heads
@@ -543,19 +547,26 @@ class ChessformerV2(nnx.Module):
             has_clock,
         )
 
-        onehot = (boards[..., None] == jnp.arange(1, 13, dtype=boards.dtype)).astype(cdt)
+        onehot = (boards[..., None] == jnp.arange(1, 13, dtype=boards.dtype)).astype(
+            cdt
+        )
         piece_tok = onehot.transpose(0, 2, 1, 3).reshape(B, 64, H * 12)
         ep_tok = (
             jnp.arange(64, dtype=jnp.int32)[None, :] == ep_square_idx[:, None]
         ).astype(cdt)[..., None]
-        coords = jnp.broadcast_to(jnp.asarray(cu.SQ_COORDS, dtype=cdt)[None], (B, 64, 4))
+        coords = jnp.broadcast_to(
+            jnp.asarray(cu.SQ_COORDS, dtype=cdt)[None], (B, 64, 4)
+        )
         meta_tok = jnp.broadcast_to(board_meta[:, None, :].astype(cdt), (B, 64, 8))
         time_tok = jnp.broadcast_to(rich_time[:, None, :].astype(cdt), (B, 64, 6))
 
-        sq_in = jnp.concatenate([piece_tok, ep_tok, coords, meta_tok, time_tok], axis=-1)
-        x = self.token_projection(sq_in).astype(jnp.float32) + self.cond_to_sq(
-            cond.astype(cdt)
-        ).astype(jnp.float32)[:, None, :]
+        sq_in = jnp.concatenate(
+            [piece_tok, ep_tok, coords, meta_tok, time_tok], axis=-1
+        )
+        x = (
+            self.token_projection(sq_in).astype(jnp.float32)
+            + self.cond_to_sq(cond.astype(cdt)).astype(jnp.float32)[:, None, :]
+        )
 
         if c.pos_encoding == "absolute":
             x = x + self.abs_pe.value.astype(jnp.float32)[None]
@@ -604,9 +615,7 @@ class ChessformerV2(nnx.Module):
                 recent_attns.append(attn_sq)
 
         x_boards = self.final_norm(x)
-        stacked_attn = (
-            jnp.concatenate(recent_attns, axis=1) if recent_attns else None
-        )
+        stacked_attn = jnp.concatenate(recent_attns, axis=1) if recent_attns else None
         logits_move = self.policy_head(x_boards, stacked_attn)
 
         if c.num_registers > 0:

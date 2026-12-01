@@ -102,7 +102,9 @@ class TrainConfig:
     model_overrides: dict = field(default_factory=dict)
     data: DataConfig = field(default_factory=DataConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)
-    policy_coef: float = 1.0  # SFT move CE weight (can be lowered during KL-anchored DPO)
+    policy_coef: float = (
+        1.0  # SFT move CE weight (can be lowered during KL-anchored DPO)
+    )
     value_coef: float = 0.1
     ponder_coef: float = 0.0
     reply_coef: float = 0.0  # 2-ply human opponent reply auxiliary loss
@@ -111,8 +113,12 @@ class TrainConfig:
     dpo_beta: float = 0.2
     kl_coef: float = 0.0  # KL(pi_ref || pi_theta) anchor against init_from_checkpoint
     freeze_value_head: bool = False  # keep SFT value head frozen during Stage-3 DPO
-    sf_max_cp_loss: float = 35.0  # only prefer human over SF when human move loses <= N cp
-    init_from_checkpoint: str = ""  # initialize weights (and ref_params) from checkpoint dir
+    sf_max_cp_loss: float = (
+        35.0  # only prefer human over SF when human move loses <= N cp
+    )
+    init_from_checkpoint: str = (
+        ""  # initialize weights (and ref_params) from checkpoint dir
+    )
     init_from_step: int | None = None
     mask_illegal_in_loss: bool = True
     seed: int = 42

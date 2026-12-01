@@ -24,7 +24,9 @@ def test_official_titles_and_board_geometry():
     assert not cu.is_official_title("")
     assert not cu.is_official_title(None)
 
-    b = chess.Board("r3k2r/pppq1ppp/2npbn2/4p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R b KQkq - 4 8")
+    b = chess.Board(
+        "r3k2r/pppq1ppp/2npbn2/4p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R b KQkq - 4 8"
+    )
     assert cu.castling_mask(b) == 0b1111
     b_ep = chess.Board("rnbqkbnr/ppp1pppp/8/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3")
     assert cu.ep_file(b_ep) == 3  # d-file
@@ -148,7 +150,9 @@ def test_chessformer_v2_forward_grad_dpo_and_eval(tmp_path: Path):
 
     (loss_val, metrics), grads = jax.value_and_grad(loss_fn, has_aux=True)(params)
     assert np.isfinite(float(loss_val))
-    assert "ponder_loss" in metrics and "reply_loss" in metrics and "dpo_loss" in metrics
+    assert (
+        "ponder_loss" in metrics and "reply_loss" in metrics and "dpo_loss" in metrics
+    )
     grad_norms = [float(jnp.linalg.norm(g)) for g in jax.tree.leaves(grads)]
     assert any(gn > 0.0 for gn in grad_norms)
 

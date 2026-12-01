@@ -91,8 +91,13 @@ def build_markdown_report(bundle: dict) -> str:
             ov = v.get("overall", {})
             p_str = "—"
             for tag, pm in [
-                ("maia3-3m", "3.15M"), ("maia3-5m", "5.23M"), ("maia3-23m", "22.94M"),
-                ("maia3-79m", "78.90M"), ("5m", "8.83M"), ("28m", "35.2M"), ("60m", "73.3M"),
+                ("maia3-3m", "3.15M"),
+                ("maia3-5m", "5.23M"),
+                ("maia3-23m", "22.94M"),
+                ("maia3-79m", "78.90M"),
+                ("5m", "8.83M"),
+                ("28m", "35.2M"),
+                ("60m", "73.3M"),
             ]:
                 if tag in k:
                     p_str = pm
@@ -104,10 +109,13 @@ def build_markdown_report(bundle: dict) -> str:
     jt_rows = [
         (k, v["overall"])
         for k, v in sorted(evals.items())
-        if "marginal_effort_nll" in v.get("overall", {}) or "joint_nll" in v.get("overall", {})
+        if "marginal_effort_nll" in v.get("overall", {})
+        or "joint_nll" in v.get("overall", {})
     ]
     if jt_rows:
-        lines.append("## 6. Cognitive Effort Prediction & Joint Move–Time Mutual Information\n")
+        lines.append(
+            "## 6. Cognitive Effort Prediction & Joint Move–Time Mutual Information\n"
+        )
         lines.append(
             "| Eval File | Move Acc (%) | Marginal Effort NLL $H(U\\mid S)$ ↓ | "
             "Posterior Effort NLL $H(U\\mid S,A)$ ↓ | MI $I(A;U\\mid S)$ (nats) ↑ | "
@@ -134,7 +142,9 @@ def build_markdown_report(bundle: dict) -> str:
             if not dm:
                 continue
             lines.append(f"### Domain: `{dom}`\n")
-            lines.append("| Pair (`A vs B`) | $\\Delta$ Acc (%) | A Right / B Wrong | A Wrong / B Right | $\\chi^2$ | Two-Sided $p$-value |")
+            lines.append(
+                "| Pair (`A vs B`) | $\\Delta$ Acc (%) | A Right / B Wrong | A Wrong / B Right | $\\chi^2$ | Two-Sided $p$-value |"
+            )
             lines.append("| :--- | :---: | ---: | ---: | ---: | ---: |")
             for pair, st in sorted(dm.items()):
                 lines.append(
@@ -145,8 +155,12 @@ def build_markdown_report(bundle: dict) -> str:
 
     # 8. OTB Value Head 5-Fold Oracle Recalibration
     if "otb_value_recalibration" in diag and diag["otb_value_recalibration"]:
-        lines.append("## 8. MAIA-3 FIDE OTB Value Head 5-Fold Cross-Validated Recalibration\n")
-        lines.append("| Baseline | Raw OTB Val Acc (%) | Raw OTB Val NLL ↓ | 5-Fold Calibrated Val Acc (%) | 5-Fold Calibrated Val NLL ↓ |")
+        lines.append(
+            "## 8. MAIA-3 FIDE OTB Value Head 5-Fold Cross-Validated Recalibration\n"
+        )
+        lines.append(
+            "| Baseline | Raw OTB Val Acc (%) | Raw OTB Val NLL ↓ | 5-Fold Calibrated Val Acc (%) | 5-Fold Calibrated Val NLL ↓ |"
+        )
         lines.append("| :--- | :---: | :---: | :---: | :---: |")
         for m, st in sorted(diag["otb_value_recalibration"].items()):
             lines.append(
@@ -158,7 +172,9 @@ def build_markdown_report(bundle: dict) -> str:
     # 9. Qualitative Joint-Time Case Studies
     cases = diag.get("joint_time_case_studies", [])
     if cases:
-        lines.append("## 9. Qualitative Grandmaster Joint Move–Time Case Studies (Top 5)\n")
+        lines.append(
+            "## 9. Qualitative Grandmaster Joint Move–Time Case Studies (Top 5)\n"
+        )
         for idx, c in enumerate(cases[:5], 1):
             lines.append(
                 f"**Case {idx}** (`{c['self_title']} {c['self_elo']}` vs `{c['oppo_title']} {c['oppo_elo']}`, "
@@ -180,25 +196,44 @@ def main():
     a = ap.parse_args()
 
     root = Path(a.data_root)
-    bundle: dict = {"param_counts": {}, "evals": {}, "diagnostics": {}, "train_logs": {}}
+    bundle: dict = {
+        "param_counts": {},
+        "evals": {},
+        "diagnostics": {},
+        "train_logs": {},
+    }
 
     for p in [
-        "maia3-3m", "maia3-5m", "maia3-23m", "maia3-79m",
-        "chessforge-v2-5m", "chessforge-v2-12m", "chessforge-v2-28m", "chessforge-v2-60m",
+        "maia3-3m",
+        "maia3-5m",
+        "maia3-23m",
+        "maia3-79m",
+        "chessforge-v2-5m",
+        "chessforge-v2-12m",
+        "chessforge-v2-28m",
+        "chessforge-v2-60m",
     ]:
         bundle["param_counts"][p] = count_params(build_model_config(p))
     bundle["param_counts"]["chessforge-v2-28m-joint"] = count_params(
-        build_model_config("chessforge-v2-28m", {"use_joint_move_time": True, "joint_move_time_rank": 16})
+        build_model_config(
+            "chessforge-v2-28m",
+            {"use_joint_move_time": True, "joint_move_time_rank": 16},
+        )
     )
     bundle["param_counts"]["chessforge-v2-60m-joint"] = count_params(
-        build_model_config("chessforge-v2-60m", {"use_joint_move_time": True, "joint_move_time_rank": 16})
+        build_model_config(
+            "chessforge-v2-60m",
+            {"use_joint_move_time": True, "joint_move_time_rank": 16},
+        )
     )
 
     diag_path = root / "paper_results" / "diagnostics" / "paper_diagnostics.json"
     if diag_path.exists():
         bundle["diagnostics"] = json.loads(diag_path.read_text())
 
-    for jf in sorted(glob.glob(str(root / "paper_results" / "**" / "*.json"), recursive=True)):
+    for jf in sorted(
+        glob.glob(str(root / "paper_results" / "**" / "*.json"), recursive=True)
+    ):
         if os.path.abspath(jf) == os.path.abspath(str(diag_path)):
             continue
         rel = os.path.relpath(jf, str(root / "paper_results"))
@@ -208,13 +243,28 @@ def main():
         name = os.path.basename(lf)
         kept = []
         for line in Path(lf).read_text(errors="replace").splitlines():
-            if any(tag in line for tag in ("model=", "active positions", "[curriculum]", "[val]", "[test]")):
+            if any(
+                tag in line
+                for tag in (
+                    "model=",
+                    "active positions",
+                    "[curriculum]",
+                    "[val]",
+                    "[test]",
+                )
+            ):
                 kept.append(line)
             elif line.startswith("step "):
                 m = re.match(r"step (\d+)\s+", line)
                 if m:
                     s = int(m.group(1))
-                    if "dpo" in name or "bench" in name or "ablate" in name or s in (100, 1000, 2000) or s % 10000 == 0:
+                    if (
+                        "dpo" in name
+                        or "bench" in name
+                        or "ablate" in name
+                        or s in (100, 1000, 2000)
+                        or s % 10000 == 0
+                    ):
                         kept.append(line)
         bundle["train_logs"][name] = kept
 

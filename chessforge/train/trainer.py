@@ -272,7 +272,8 @@ class Trainer:
             state_shape,
         )
         restored = cast(
-            TrainState, mgr.restore(target_step, args=ocp.args.StandardRestore(abstract))
+            TrainState,
+            mgr.restore(target_step, args=ocp.args.StandardRestore(abstract)),
         )
         log0(f"Loaded external weights from {ckpt_dir} at step {target_step}")
         return restored.params
@@ -310,7 +311,8 @@ class Trainer:
             )
             if self.cfg.dpo_coef > 0 or self.cfg.kl_coef > 0:
                 self.ref_params = jax.device_put(
-                    jax.tree.map(lambda x: x.astype(jnp.bfloat16), ext_params), self.repl
+                    jax.tree.map(lambda x: x.astype(jnp.bfloat16), ext_params),
+                    self.repl,
                 )
         if latest is not None:
             abstract = jax.tree.map(ocp.utils.to_shape_dtype_struct, state)
@@ -413,7 +415,9 @@ class Trainer:
         acc, n_acc, t0 = None, 0, time.time()
         while step < o.total_steps:
             if not in_anneal and step >= anneal_step and d.anneal_glob:
-                log0(f"[curriculum] step {step}: switching to anneal_glob={d.anneal_glob}")
+                log0(
+                    f"[curriculum] step {step}: switching to anneal_glob={d.anneal_glob}"
+                )
                 train_it, _ = pipeline.make_train_iterator(
                     d,
                     self.model_cfg.history,

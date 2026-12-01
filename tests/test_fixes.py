@@ -135,10 +135,16 @@ def test_kl_anchored_dpo_freeze_value_head_and_mi_eval(tmp_path: Path):
 
         after_model = nnx.merge(trainer.graphdef, updated.params)
         # Value head must be strictly unchanged (zero grad + zero weight decay)
-        np.testing.assert_array_equal(np.asarray(after_model.fc_value.kernel[...]), v_before)
-        np.testing.assert_array_equal(np.asarray(after_model.fc_value_hid.kernel[...]), vh_before)
+        np.testing.assert_array_equal(
+            np.asarray(after_model.fc_value.kernel[...]), v_before
+        )
+        np.testing.assert_array_equal(
+            np.asarray(after_model.fc_value_hid.kernel[...]), vh_before
+        )
         # Policy head must have updated
-        assert not np.allclose(np.asarray(after_model.policy_head.proj_from.kernel[...]), p_before)
+        assert not np.allclose(
+            np.asarray(after_model.policy_head.proj_from.kernel[...]), p_before
+        )
 
         ev = summarize(trainer.eval_step(updated.params, gb))["overall"]
         assert "marginal_effort_nll" in ev

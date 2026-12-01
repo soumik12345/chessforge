@@ -22,9 +22,7 @@ def test_masked_joint_policy_and_sampling():
     move_logits = jnp.log(jnp.array([[[1.0, 3.0, 900.0], [4.0, 1.0, 1.0]]]))
     legal = jnp.array([[True, True, False]])
     marginal, conditional = joint_move_log_probs(effort_logits, move_logits, legal)
-    np.testing.assert_allclose(
-        jnp.exp(marginal), [[0.6625, 0.3375, 0.0]], rtol=1e-6
-    )
+    np.testing.assert_allclose(jnp.exp(marginal), [[0.6625, 0.3375, 0.0]], rtol=1e-6)
     np.testing.assert_allclose(jnp.exp(conditional).sum(-1), 1.0, rtol=1e-6)
 
     rng = jax.random.PRNGKey(0)
@@ -253,13 +251,33 @@ def test_uci_engine_isolation_for_original_and_joint_models():
         "gab_intermediate_dim": 16,
     }
     board = chess.Board()
-    checkmate_board = chess.Board("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3")
+    checkmate_board = chess.Board(
+        "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3"
+    )
     codes_long = [cu.board_codes(board)] * 4  # intentionally > history (2)
 
     for preset, overrides, expect_legal in (
-        ("maia3-5m", {k: base_opts[k] for k in ("history", "num_blocks", "dim_vit", "head_hid_dim", "num_heads", "compute_dtype")}, False),
+        (
+            "maia3-5m",
+            {
+                k: base_opts[k]
+                for k in (
+                    "history",
+                    "num_blocks",
+                    "dim_vit",
+                    "head_hid_dim",
+                    "num_heads",
+                    "compute_dtype",
+                )
+            },
+            False,
+        ),
         ("chessforge-v2-5m", base_opts, False),
-        ("chessforge-v2-5m", {**base_opts, "use_joint_move_time": True, "joint_move_time_rank": 4}, True),
+        (
+            "chessforge-v2-5m",
+            {**base_opts, "use_joint_move_time": True, "joint_move_time_rank": 4},
+            True,
+        ),
     ):
         eng = object.__new__(ChessforgeUCIEngine)
         eng.model_cfg = build_model_config(preset, overrides)
@@ -277,7 +295,9 @@ def test_uci_engine_isolation_for_original_and_joint_models():
             checkmate_board, codes_long, 0, 2500.0, 2500.0, 4, 4, 120.0, 120.0, 1.0
         )
         model = build_model(eng.model_cfg, rngs=0)
-        lm, lv, lp, _ = forward_model(model, mate_batch, deterministic=True, return_aux=True)
+        lm, lv, lp, _ = forward_model(
+            model, mate_batch, deterministic=True, return_aux=True
+        )
         assert bool(jnp.isfinite(lm).all())
         assert bool(jnp.isfinite(lv).all())
         assert bool(jnp.isfinite(lp).all())

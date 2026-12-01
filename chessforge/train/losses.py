@@ -232,7 +232,9 @@ def maia3_loss(
         margin = lp_hum - lp_sf
 
         if ref_logp is not None:
-            rlp_hum = jnp.take_along_axis(ref_logp, batch["move"][:, None], axis=1)[:, 0]
+            rlp_hum = jnp.take_along_axis(ref_logp, batch["move"][:, None], axis=1)[
+                :, 0
+            ]
             rlp_sf = jnp.take_along_axis(
                 ref_logp, jnp.maximum(sf_m, 0)[:, None], axis=1
             )[:, 0]

@@ -114,9 +114,9 @@ def make_eval_step(
         )
         dw = jnp.where(disagree, w, 0.0)
         hum_logit = jnp.take_along_axis(masked, batch["move"][:, None], axis=1)[:, 0]
-        sf_logit = jnp.take_along_axis(
-            masked, jnp.maximum(sf_m, 0)[:, None], axis=1
-        )[:, 0]
+        sf_logit = jnp.take_along_axis(masked, jnp.maximum(sf_m, 0)[:, None], axis=1)[
+            :, 0
+        ]
         hum_pref = jax.nn.sigmoid(jnp.where(disagree, hum_logit - sf_logit, 0.0)) * dw
         anti_sf_hum_pick = (pred_move == batch["move"]).astype(jnp.float32) * dw
         anti_sf_eng_pick = (pred_move == jnp.maximum(sf_m, 0)).astype(jnp.float32) * dw

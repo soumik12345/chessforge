@@ -70,17 +70,33 @@ def position_batch(
     )
 
 
+def legal_move_probabilities(board, size, side_to_move, opponent):
+    history, policy = load_policy(size)
+    batch = position_batch(board, history, side_to_move, opponent)
+    logits = np.asarray(policy(batch), dtype=np.float64)
+    moves = list(board.legal_moves)
+    scores = logits[[cu.stm_move_index(move, board.turn) for move in moves]]
+    weights = np.exp(scores - scores.max())
+    return moves, weights / weights.sum()
+
+
+def recommend_moves(board, size, side_to_move, opponent, top_k):
+    """Rank legal moves by the selected policy's probability of human play."""
+    if board.is_game_over() or top_k <= 0:
+        return []
+    moves, probabilities = legal_move_probabilities(board, size, side_to_move, opponent)
+    indices = np.argsort(-probabilities, kind="stable")[:top_k]
+    return [(moves[i], float(probabilities[i])) for i in indices]
+
+
 def choose_move(
     board: chess.Board,
     size: str,
     model_profile: PlayerProfile = DEFAULT_PROFILE,
     player_profile: PlayerProfile = DEFAULT_PROFILE,
 ) -> chess.Move:
-    history, policy = load_policy(size)
-    batch = position_batch(board, history, model_profile, player_profile)
-    logits = np.asarray(policy(batch), dtype=np.float64)
-    moves = list(board.legal_moves)
-    scores = logits[[cu.stm_move_index(move, board.turn) for move in moves]]
-    weights = np.exp(scores - scores.max())
-    index = np.random.default_rng().choice(len(moves), p=weights / weights.sum())
+    moves, probabilities = legal_move_probabilities(
+        board, size, model_profile, player_profile
+    )
+    index = np.random.default_rng().choice(len(moves), p=probabilities)
     return moves[index]

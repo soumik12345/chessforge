@@ -27,6 +27,8 @@ Open the local URL printed in the terminal. On first use, each model downloads i
 
 Both models sample from legal moves using their classical-game setting. If a reply fails, select **Retry model move** to continue from the current position.
 
+Switch on **Analysis mode** to play both colors on the same board from the current position. Choose each player’s Elo and title, the analysis model, and how many suggestions to show (one to five). Each arrow matches a ranked move below the board. Its percentage is the model’s estimated probability that the player to move would choose it. Switching analysis off resumes play against the model from the same position.
+
 ## Hugging Face Space
 
 The **Deploy ChessForge Space** GitHub Actions workflow runs on pushes to `main`. Its first successful run creates the public Gradio Space. Later runs upload the interface and wait for the new revision to start on ZeroGPU. [ChessForge demo Space](https://huggingface.co/spaces/geekyrakshit/chessforge-demo)

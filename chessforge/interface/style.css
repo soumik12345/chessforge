@@ -56,7 +56,16 @@ body, gradio-app, .gradio-container {
 .disc.black { background: var(--ink); }
 .disc.white { background: #fffaf2; }
 .board-wrap { position: relative; }
-.squares { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.squares { display: grid; position: relative; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.move-arrows { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.move-arrows path { fill: var(--arrow-color); opacity: .8; }
+.rank-1 { --arrow-color: #167443; }
+.rank-2 { --arrow-color: #276db0; }
+.rank-3 { --arrow-color: #a54e19; }
+.rank-4 { --arrow-color: #795398; }
+.rank-5 { --arrow-color: #53656d; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; margin: 8px 0; }
+.suggestions li { border-left: 4px solid var(--arrow-color); padding-left: 5px; font: 13px/1.4 var(--mono); }
 .square {
     display: grid; place-items: center; aspect-ratio: 1; position: relative;
     border-radius: 0; border: 0; padding: 0; cursor: default;
@@ -103,6 +112,16 @@ body, gradio-app, .gradio-container {
 #game-sidebar label span { color: var(--ink); font: 15px/1.2 "Helvetica Neue", Arial, sans-serif; }
 #model-choice label span { font: 700 23px/1 var(--serif); }
 #game-sidebar .profile-fields { gap: 8px; }
+#analysis-mode input[type=checkbox] {
+    appearance: none; width: 34px; height: 20px; border: 1px solid var(--muted);
+    border-radius: 12px; background: var(--paper); position: relative; cursor: pointer;
+}
+#analysis-mode input[type=checkbox]::before {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--muted);
+}
+#analysis-mode input[type=checkbox]:checked { background: var(--ink); }
+#analysis-mode input[type=checkbox]:checked::before { left: 17px; background: var(--paper); }
 .profile-note { margin: 0; color: var(--muted); font-size: 13px; }
 #new-game { background: var(--red); border: 1px solid var(--red); border-radius: 2px; min-height: 44px; color: #fffaf2; font-weight: 600; box-shadow: none; }
 #new-game:hover { background: #a01b19; }

@@ -7,6 +7,18 @@ from uuid import uuid4
 import chess
 import chess.svg
 
+from chessforge import chess_utils as cu
+
+
+@dataclass(frozen=True)
+class PlayerProfile:
+    elo: int
+    title: str
+
+
+DEFAULT_PROFILE = PlayerProfile(2550, "GM")
+TITLE_CHOICES = ["Untitled", *cu.TITLE_TO_TIER]
+
 
 @dataclass
 class Game:
@@ -14,6 +26,8 @@ class Game:
     player: chess.Color = chess.WHITE
     board: chess.Board = field(default_factory=chess.Board)
     game_id: str = field(default_factory=lambda: uuid4().hex)
+    player_profile: PlayerProfile = DEFAULT_PROFILE
+    opponent_profile: PlayerProfile = DEFAULT_PROFILE
 
     @property
     def position_id(self):

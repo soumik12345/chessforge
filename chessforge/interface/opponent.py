@@ -15,6 +15,7 @@ from chessforge.config import ModelConfig
 from chessforge.data.pipeline import featurize_records_batch
 from chessforge.data.records import position_dtype
 from chessforge.interface import RELEASES
+from chessforge.interface.game import DEFAULT_PROFILE, PlayerProfile
 from chessforge.models import build_model, forward_model
 
 
@@ -39,7 +40,12 @@ def load_policy(size: str):
     return cfg.history, partial(policy, state)
 
 
-def position_batch(board: chess.Board, history: int):
+def position_batch(
+    board: chess.Board,
+    history: int,
+    side_to_move: PlayerProfile = DEFAULT_PROFILE,
+    opponent: PlayerProfile = DEFAULT_PROFILE,
+):
     """Use the training encoder, including real move history and repetition flags."""
     record = np.zeros(1, dtype=position_dtype(history))
     cursor = board.copy(stack=history - 1)
@@ -52,8 +58,10 @@ def position_batch(board: chess.Board, history: int):
     record["castling"] = cu.castling_mask(board)
     record["ep_file"] = cu.ep_file(board)
     record["rep_count"] = int(board.is_repetition(2)) + int(board.is_repetition(3))
-    record["self_elo"] = record["oppo_elo"] = 2550
-    record["self_title"] = record["oppo_title"] = cu.TITLE_GRANDMASTER
+    record["self_elo"] = side_to_move.elo
+    record["oppo_elo"] = opponent.elo
+    record["self_title"] = cu.parse_title_tier(side_to_move.title)
+    record["oppo_title"] = cu.parse_title_tier(opponent.title)
     record["game_format"] = cu.FORMAT_OTB_CLASSICAL
     legal = cu.legal_move_indices(board)
     record["n_legal"] = len(legal)
@@ -62,9 +70,15 @@ def position_batch(board: chess.Board, history: int):
     )
 
 
-def choose_move(board: chess.Board, size: str) -> chess.Move:
+def choose_move(
+    board: chess.Board,
+    size: str,
+    model_profile: PlayerProfile = DEFAULT_PROFILE,
+    player_profile: PlayerProfile = DEFAULT_PROFILE,
+) -> chess.Move:
     history, policy = load_policy(size)
-    logits = np.asarray(policy(position_batch(board, history)), dtype=np.float64)
+    batch = position_batch(board, history, model_profile, player_profile)
+    logits = np.asarray(policy(batch), dtype=np.float64)
     moves = list(board.legal_moves)
     scores = logits[[cu.stm_move_index(move, board.turn) for move in moves]]
     weights = np.exp(scores - scores.max())

@@ -102,6 +102,8 @@ body, gradio-app, .gradio-container {
 #game-sidebar input[type=radio] { appearance: auto; accent-color: var(--ink); width: 13px; height: 13px; }
 #game-sidebar label span { color: var(--ink); font: 15px/1.2 "Helvetica Neue", Arial, sans-serif; }
 #model-choice label span { font: 700 23px/1 var(--serif); }
+#game-sidebar .profile-fields { gap: 8px; }
+.profile-note { margin: 0; color: var(--muted); font-size: 13px; }
 #new-game { background: var(--red); border: 1px solid var(--red); border-radius: 2px; min-height: 44px; color: #fffaf2; font-weight: 600; box-shadow: none; }
 #new-game:hover { background: #a01b19; }
 .scores { border-top: 1px solid var(--ink); margin-top: 10px; padding-top: 17px; }

@@ -8,7 +8,14 @@ from pathlib import Path
 import gradio as gr
 
 from chessforge.interface import RELEASES
-from chessforge.interface.game import Game, render_board, render_scoresheet
+from chessforge.interface.game import (
+    DEFAULT_PROFILE,
+    TITLE_CHOICES,
+    Game,
+    PlayerProfile,
+    render_board,
+    render_scoresheet,
+)
 
 ASSETS = Path(__file__).parent
 LOG = logging.getLogger(__name__)
@@ -39,12 +46,35 @@ def model_turn(game, *, predict_move):
     if game.board.turn != game.player and not game.board.is_game_over():
         yield view(game)
         try:
-            game.board.push(predict_move(game.board, game.model))
+            move = predict_move(
+                game.board, game.model, game.opponent_profile, game.player_profile
+            )
+            game.board.push(move)
         except Exception:
             LOG.exception("ChessForge %s failed to reply", game.model)
             yield view(game, error=True)
             return
     yield view(game)
+
+
+def profile_inputs(label):
+    with gr.Row(elem_classes="profile-fields"):
+        elo = gr.Number(
+            value=DEFAULT_PROFILE.elo,
+            label=f"{label} Elo",
+            precision=0,
+            minimum=0,
+            maximum=32767,  # Ratings are stored as signed 16-bit integers.
+            min_width=92,
+        )
+        title = gr.Dropdown(
+            TITLE_CHOICES,
+            value=DEFAULT_PROFILE.title,
+            label=f"{label} title",
+            filterable=False,
+            min_width=108,
+        )
+    return elo, title
 
 
 def build_app(predict_move=None):
@@ -81,6 +111,12 @@ def build_app(predict_move=None):
                     label="Your pieces",
                     elem_id="side-choice",
                 )
+                player_elo, player_title = profile_inputs("Your")
+                opponent_elo, opponent_title = profile_inputs("Opponent")
+                gr.HTML(
+                    '<p class="profile-note">Elo and title changes apply to the next game.</p>',
+                    apply_default_css=False,
+                )
                 start = gr.Button(
                     "Start new game", elem_id="new-game", variant="primary"
                 )
@@ -93,8 +129,17 @@ def build_app(predict_move=None):
                     });""",
                 )
 
-        def new_game(size, color):
-            yield from reply(Game(size, color == "White"))
+        def new_game(size, color, your_elo, your_title, model_elo, model_title):
+            if None in (your_elo, your_title, model_elo, model_title):
+                raise gr.Error("Enter an Elo rating and choose a title for both sides.")
+            yield from reply(
+                Game(
+                    model=size,
+                    player=color == "White",
+                    player_profile=PlayerProfile(your_elo, your_title),
+                    opponent_profile=PlayerProfile(model_elo, model_title),
+                )
+            )
 
         def player_move(game, event: gr.EventData):
             try:
@@ -118,7 +163,18 @@ def build_app(predict_move=None):
             show_progress="hidden",
         )
         board.move_piece(player_move, inputs=session, **options)
-        start.click(new_game, inputs=[model, side], **options)
+        start.click(
+            new_game,
+            inputs=[
+                model,
+                side,
+                player_elo,
+                player_title,
+                opponent_elo,
+                opponent_title,
+            ],
+            **options,
+        )
         retry.click(reply, inputs=session, **options)
     return app
 

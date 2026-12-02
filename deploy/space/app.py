@@ -8,7 +8,7 @@ from chessforge.interface.__main__ import main
 
 
 @spaces.GPU
-def gpu_move(board, size):
+def gpu_move(board, size, model_profile, player_profile):
     # The worker has a real device. Initializing JAX in the Gradio parent
     # would bind it to the wrong backend before ZeroGPU forks the worker.
     os.environ["JAX_PLATFORMS"] = "cuda"
@@ -19,7 +19,7 @@ def gpu_move(board, size):
     from chessforge.interface.opponent import choose_move
 
     with jax.default_device(jax.devices("cuda")[0]):
-        return choose_move(board, size)
+        return choose_move(board, size, model_profile, player_profile)
 
 
 if __name__ == "__main__":
